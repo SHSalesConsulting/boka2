@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+worker/node_modules/
+config/*.json
+!config/.env.example
+worker/.dev.vars
+worker/.wrangler/

@@ -1,0 +1,18 @@
+name = "friskis-schedule"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+# Varje minut: kolla om något pass precis blivit bokningsbart (se scheduled() i src/index.js)
+[triggers]
+crons = ["* * * * *"]
+
+# Skapa två KV-namespaces och klistra in deras id här (se README.md):
+#   npx wrangler kv namespace create RATE_LIMIT
+#   npx wrangler kv namespace create DATA
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "BYT-TILL-DITT-RATE_LIMIT-ID"
+
+[[kv_namespaces]]
+binding = "DATA"
+id = "BYT-TILL-DITT-DATA-ID"

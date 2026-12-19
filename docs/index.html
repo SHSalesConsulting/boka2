@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mina Friskis-pass</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      padding: 16px;
+    }
+    .container { max-width: 500px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin-bottom: 16px; text-align: center; }
+    h2 { font-size: 1.1rem; margin: 20px 0 8px; }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    label { display: block; font-size: 0.85rem; color: #666; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: #4CAF50; }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+    }
+    .btn-green { background: #4CAF50; color: #fff; }
+    .btn-green:hover { background: #43A047; }
+    .btn-green:disabled { background: #a5d6a7; cursor: default; }
+    .btn-red { background: #e53935; color: #fff; font-size: 0.85rem; padding: 6px 12px; width: auto; }
+    .btn-red:hover { background: #c62828; }
+    .btn-add { background: #1976D2; color: #fff; font-size: 0.85rem; padding: 6px 12px; width: auto; }
+    .btn-add:hover { background: #1565C0; }
+
+    .entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .entry:last-child { border-bottom: none; }
+    .entry-text { flex: 1; }
+    .entry-day { font-weight: 600; }
+    .entry-detail { font-size: 0.9rem; color: #555; }
+
+    .empty { color: #999; font-style: italic; padding: 12px 0; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #333; color: #fff; padding: 10px 24px; border-radius: 8px;
+      font-size: 0.95rem; opacity: 0; transition: opacity 0.3s;
+      z-index: 10;
+    }
+    .toast.show { opacity: 1; }
+    .toast.error { background: #c62828; }
+
+    .save-bar {
+      position: sticky;
+      bottom: 0;
+      padding: 12px 0;
+      background: #f5f5f5;
+    }
+
+    .hidden { display: none; }
+
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid #fff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .booking-row {
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 0.9rem;
+    }
+    .booking-row:last-child { border-bottom: none; }
+    .booking-date { font-weight: 600; }
+    .booking-detail { color: #555; }
+    .booking-waiting {
+      display: inline-block;
+      background: #FFF3E0;
+      color: #E65100;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+    .booking-confirmed {
+      display: inline-block;
+      background: #E8F5E9;
+      color: #2E7D32;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+
+    .day-group { margin-bottom: 12px; }
+    .day-group-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 6px 0;
+      border-bottom: 2px solid #4CAF50;
+      margin-bottom: 4px;
+    }
+    .activity-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .activity-row:last-child { border-bottom: none; }
+    .activity-info { flex: 1; font-size: 0.9rem; }
+    .activity-already { color: #a5d6a7; font-size: 0.8rem; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mina Friskis-pass 💪</h1>
+
+    <!-- PIN-inloggning -->
+    <div id="auth-section" class="card">
+      <label for="pin-input">PIN-kod</label>
+      <input type="password" id="pin-input" placeholder="Ange PIN-kod" inputmode="numeric">
+      <button class="btn btn-green" onclick="authenticate()">Logga in</button>
+    </div>
+
+    <!-- Huvudinnehall (dolt tills autentiserad) -->
+    <div id="main-section" class="hidden">
+
+      <!-- Bokade pass -->
+      <div class="card">
+        <h2>Bokade pass</h2>
+        <div id="bookings-list"><p class="empty">Laddar...</p></div>
+      </div>
+
+      <!-- Schema -->
+      <div class="card">
+        <h2>Ditt schema</h2>
+        <div id="schedule-list"></div>
+      </div>
+
+      <!-- Lägg till fran tillgängliga pass -->
+      <div class="card">
+        <h2>Tillgängliga pass</h2>
+        <p id="activities-status" class="empty">Laddar...</p>
+        <div id="activities-list"></div>
+      </div>
+
+      <!-- Spara -->
+      <div class="save-bar">
+        <button id="save-btn" class="btn btn-green" onclick="saveSchedule()" disabled>Spara ändringar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Byt till adressen för din egen Cloudflare-worker (se README.md)
+    const WORKER_URL = "https://friskis-schedule.DITT-KONTO.workers.dev";
+    const WEEKDAYS = ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag", "Söndag"];
+
+    let pin = localStorage.getItem("friskis-pin") || "";
+    let schedule = [];
+    let dirty = false;
+    let availableActivities = [];
+    let bookings = [];
+
+    if (pin) {
+      document.getElementById("pin-input").value = pin;
+    }
+
+    function showToast(msg, isError) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "toast show" + (isError ? " error" : "");
+      setTimeout(() => t.className = "toast", 3000);
+    }
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      })[c]);
+    }
+
+    function entryKey(e) {
+      return `${e.weekday}|${e.name.toLowerCase()}|${e.time}|${(e.location || "").toLowerCase()}`;
+    }
+
+    async function authenticate() {
+      pin = document.getElementById("pin-input").value.trim();
+      if (!pin) { showToast("Ange en PIN-kod", true); return; }
+
+      try {
+        const res = await fetch(`${WORKER_URL}/schedule`, {
+          headers: { "X-Pin": pin },
+        });
+        if (res.status === 401) {
+          showToast("Fel PIN-kod", true);
+          return;
+        }
+        if (!res.ok) throw new Error("Serverfel");
+
+        localStorage.setItem("friskis-pin", pin);
+        const data = await res.json();
+        schedule = data.schedule;
+        dirty = false;
+
+        document.getElementById("auth-section").classList.add("hidden");
+        document.getElementById("main-section").classList.remove("hidden");
+        render();
+        loadBookings();
+        loadActivities();
+      } catch (e) {
+        showToast("Kunde inte ansluta: " + e.message, true);
+      }
+    }
+
+    async function loadBookings() {
+      try {
+        const res = await fetch(`${WORKER_URL}/bookings`, {
+          headers: { "X-Pin": pin },
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        bookings = data.bookings || [];
+        renderBookings();
+      } catch (e) {
+        document.getElementById("bookings-list").innerHTML =
+          '<p class="empty">Kunde inte ladda bokningar.</p>';
+      }
+    }
+
+    function renderBookings() {
+      const container = document.getElementById("bookings-list");
+      if (bookings.length === 0) {
+        container.innerHTML = '<p class="empty">Inga bokade pass just nu</p>';
+        return;
+      }
+      container.innerHTML = bookings.map(b => {
+        const dayName = WEEKDAYS[b.weekday - 1];
+        const status = b.waitingList != null
+          ? `<span class="booking-waiting">Väntelista #${esc(b.waitingList)}</span>`
+          : '<span class="booking-confirmed">Bokad</span>';
+        return `<div class="booking-row">
+          <span class="booking-date">${dayName} ${esc(b.date)}</span>
+          <span class="booking-detail">${esc(b.time)} — ${esc(b.name)}</span>
+          ${status}
+        </div>`;
+      }).join("");
+    }
+
+    async function loadActivities() {
+      try {
+        const res = await fetch(`${WORKER_URL}/activities`, {
+          headers: { "X-Pin": pin },
+        });
+        if (!res.ok) throw new Error("Kunde inte hämta pass");
+        const data = await res.json();
+        availableActivities = data.activities || [];
+        renderActivities();
+      } catch (e) {
+        document.getElementById("activities-status").textContent =
+          "Kunde inte ladda tillgängliga pass. Prova igen senare.";
+      }
+    }
+
+    function render() {
+      const list = document.getElementById("schedule-list");
+      const sorted = [...schedule].sort((a, b) =>
+        a.weekday - b.weekday || (a.time || "").localeCompare(b.time || "")
+      );
+
+      if (sorted.length === 0) {
+        list.innerHTML = '<p class="empty">Inga pass i schemat</p>';
+      } else {
+        list.innerHTML = sorted.map((e) => {
+          const idx = schedule.indexOf(e);
+          return `<div class="entry">
+            <div class="entry-text">
+              <span class="entry-day">${WEEKDAYS[e.weekday - 1]}</span>
+              <span class="entry-detail">${esc(e.time)} — ${esc(e.name)} (${esc(e.location)})</span>
+            </div>
+            <button class="btn btn-red" onclick="removeEntry(${idx})">Ta bort</button>
+          </div>`;
+        }).join("");
+      }
+
+      document.getElementById("save-btn").disabled = !dirty;
+      document.getElementById("save-btn").textContent = dirty ? "Spara ändringar" : "Sparat";
+    }
+
+    function renderActivities() {
+      const container = document.getElementById("activities-list");
+      const status = document.getElementById("activities-status");
+
+      if (availableActivities.length === 0) {
+        status.textContent = "Inga tillgängliga pass just nu.";
+        status.classList.remove("hidden");
+        container.innerHTML = "";
+        return;
+      }
+
+      status.classList.add("hidden");
+
+      const scheduleKeys = new Set(schedule.map(entryKey));
+
+      // Group by weekday
+      const byDay = {};
+      for (const a of availableActivities) {
+        if (!byDay[a.weekday]) byDay[a.weekday] = [];
+        byDay[a.weekday].push(a);
+      }
+
+      let html = "";
+      for (const day of Object.keys(byDay).sort((a, b) => a - b)) {
+        const entries = byDay[day].sort((a, b) => a.time.localeCompare(b.time));
+        html += `<div class="day-group">`;
+        html += `<div class="day-group-title">${WEEKDAYS[day - 1]}</div>`;
+        for (const a of entries) {
+          const alreadyAdded = scheduleKeys.has(entryKey(a));
+          const aJson = esc(JSON.stringify(a));
+          html += `<div class="activity-row">
+            <span class="activity-info">${esc(a.time)} — ${esc(a.name)} (${esc(a.location)})</span>
+            ${alreadyAdded
+              ? '<span class="activity-already">Tillagd</span>'
+              : `<button class="btn btn-add" onclick='addActivity(${aJson})'>Lägg till</button>`
+            }
+          </div>`;
+        }
+        html += `</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function addActivity(activity) {
+      const exists = schedule.some(e => entryKey(e) === entryKey(activity));
+      if (exists) {
+        showToast("Passet finns redan i schemat", true);
+        return;
+      }
+      schedule.push({
+        weekday: activity.weekday,
+        name: activity.name,
+        time: activity.time,
+        location: activity.location,
+      });
+      dirty = true;
+      render();
+      renderActivities();
+      showToast("Pass tillagt — kom ihåg att spara!");
+    }
+
+    function removeEntry(idx) {
+      schedule.splice(idx, 1);
+      dirty = true;
+      render();
+      renderActivities();
+    }
+
+    async function saveSchedule() {
+      const btn = document.getElementById("save-btn");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Sparar...';
+
+      try {
+        const res = await fetch(`${WORKER_URL}/schedule`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Pin": pin,
+          },
+          body: JSON.stringify({ schedule }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Okänt fel");
+        }
+
+        dirty = false;
+        render();
+        showToast("Schema sparat!");
+      } catch (e) {
+        showToast("Kunde inte spara: " + e.message, true);
+        btn.disabled = false;
+        btn.textContent = "Spara ändringar";
+      }
+    }
+
+    document.getElementById("pin-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") authenticate();
+    });
+  </script>
+</body>
+</html>

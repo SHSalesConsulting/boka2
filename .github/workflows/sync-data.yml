@@ -1,0 +1,59 @@
+name: Friskis Sync Data
+
+on:
+  schedule:
+    # Uppdatera fönster även när inga bokningsjobb har slutförts.
+    - cron: '20 */4 * * *'
+  workflow_run:
+    workflows: ['Friskis Auto-Book']
+    branches: [main]
+    types: [completed]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: friskis-sync-data
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        id: dependencies
+        run: pip install -r requirements.txt
+
+      - name: Sync booking windows
+        env:
+          FRISKIS_USERNAME: ${{ secrets.FRISKIS_USERNAME }}
+          FRISKIS_PASSWORD: ${{ secrets.FRISKIS_PASSWORD }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WORKER_PIN: ${{ secrets.WORKER_PIN }}
+        run: python -m friskis_booker booking-windows
+
+      - name: Dump activities to KV
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        env:
+          FRISKIS_USERNAME: ${{ secrets.FRISKIS_USERNAME }}
+          FRISKIS_PASSWORD: ${{ secrets.FRISKIS_PASSWORD }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WORKER_PIN: ${{ secrets.WORKER_PIN }}
+        run: python -m friskis_booker dump-activities
+
+      - name: Dump bookings to KV
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        env:
+          FRISKIS_USERNAME: ${{ secrets.FRISKIS_USERNAME }}
+          FRISKIS_PASSWORD: ${{ secrets.FRISKIS_PASSWORD }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WORKER_PIN: ${{ secrets.WORKER_PIN }}
+        run: python -m friskis_booker dump-bookings

@@ -1,0 +1,41 @@
+name: Friskis Auto-Book
+
+on:
+  schedule:
+    # Reserv: varje timme 07:00-22:00 svensk vintertid (06-21 UTC).
+    # GitHubs schemalagda körningar kommer ofta timmar sent eller uteblir, så den
+    # exakta triggningen sköts av Cloudflare-workern (worker/), som startar
+    # workflowen via workflow_dispatch precis när ett pass blir bokningsbart
+    # (bokningen öppnar ~1 h 25 min efter att motsvarande pass veckan innan startat).
+    - cron: '0 6-21 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# Worker, omförsök och reserv-cron delar en kö så att två körningar aldrig bokar samtidigt.
+concurrency:
+  group: friskis-book
+  cancel-in-progress: false
+
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run booker
+        env:
+          FRISKIS_USERNAME: ${{ secrets.FRISKIS_USERNAME }}
+          FRISKIS_PASSWORD: ${{ secrets.FRISKIS_PASSWORD }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WORKER_PIN: ${{ secrets.WORKER_PIN }}
+        run: python -m friskis_booker book
