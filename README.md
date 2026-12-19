@@ -60,7 +60,7 @@ In **Settings → Secrets and variables → Actions**, add:
 
 | Secret | Value |
 |---|---|
-| `FRISKIS_USERNAME` | your Friskis login (personnummer) |
+| `FRISKIS_USERNAME` | the email address you log in with at friskissvettis.brpsystems.com |
 | `FRISKIS_PASSWORD` | your Friskis password |
 | `WORKER_URL` | your Worker address |
 | `WORKER_PIN` | the same PIN as the Worker's `PIN` |
