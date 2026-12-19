@@ -35,13 +35,14 @@ log = logging.getLogger(__name__)
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 SCHEDULE_FILE = "schedule.json"
 # Adressen till din Cloudflare-worker, t.ex. https://friskis-schedule.<ditt-konto>.workers.dev
-WORKER_URL = os.environ.get("WORKER_URL", "").rstrip("/")
-WORKER_PIN = os.environ.get("WORKER_PIN", "")
+WORKER_URL = os.environ.get("WORKER_URL", "").strip().rstrip("/")
+WORKER_PIN = os.environ.get("WORKER_PIN", "").strip()
 
 
 def get_credentials() -> tuple[str, str]:
-    username = os.environ.get("FRISKIS_USERNAME", "")
-    password = os.environ.get("FRISKIS_PASSWORD", "")
+    # strip(): ett extra mellanslag eller radbrytt i en GitHub-secret ger annars 401
+    username = os.environ.get("FRISKIS_USERNAME", "").strip()
+    password = os.environ.get("FRISKIS_PASSWORD", "").strip()
     if not username or not password:
         click.echo("Sätt FRISKIS_USERNAME och FRISKIS_PASSWORD som miljövariabler eller i .env")
         sys.exit(1)
