@@ -12,14 +12,11 @@ TZ = ZoneInfo("Europe/Stockholm")
 UTC = ZoneInfo("UTC")
 WEEKDAYS = ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag", "Söndag"]
 
-LOCATIONS = ["Jönköping - City", "Jönköping - Skeppsbron"]
+LOCATIONS = ["Jönköping - City"]
+# Pass vars namn innehåller något av dessa (skiftlägesokänsligt) visas och kan bokas.
+# "hyrox" täcker alla Hyrox-pass, t.ex. HYROX HIT och HYROX Cirkel.
 ALLOWED_ACTIVITIES = [
-    "hyrox hit",
-    "hyrox cirkel",
-    "skivstång",
-    "skivstångintervall",
-    "cirkelfys",
-    "multifys skivstång",
+    "hyrox",
 ]
 
 log = logging.getLogger(__name__)
