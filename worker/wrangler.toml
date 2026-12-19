@@ -11,8 +11,8 @@ crons = ["* * * * *"]
 #   npx wrangler kv namespace create DATA
 [[kv_namespaces]]
 binding = "RATE_LIMIT"
-id = "BYT-TILL-DITT-RATE_LIMIT-ID"
+id = "816e55148a284e70aa05ad2eaaacead8"
 
 [[kv_namespaces]]
 binding = "DATA"
-id = "BYT-TILL-DITT-DATA-ID"
+id = "efc89cf6f0174e0ab9981b9b1859287d"
