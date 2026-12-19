@@ -47,11 +47,11 @@ npx wrangler deploy
 ```
 `GITHUB_PAT` is a fine-grained GitHub token limited to the `boka2` repository with
 the permission **Actions: Read and write**. The deploy prints your Worker address,
-e.g. `https://friskis-schedule.<your-account>.workers.dev`.
+`https://friskis-schedule.shsalesconsulting.workers.dev`.
 
 ### 3. Web page
-In `docs/index.html`, replace `https://friskis-schedule.DITT-KONTO.workers.dev`
-with your Worker address, commit and push. Then in GitHub: **Settings → Pages →
+`docs/index.html` already points at the Worker,
+`https://friskis-schedule.shsalesconsulting.workers.dev`. In GitHub: **Settings → Pages →
 Deploy from a branch → `main` / `/docs`**. The page will be at
 <https://shsalesconsulting.github.io/boka2/>.
 
