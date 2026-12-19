@@ -1,6 +1,6 @@
 # boka2: automatic Friskis & Svettis booking
 
-Books your weekly group classes at Friskis & Svettis Jönköping (City and Skeppsbron)
+Books your weekly Hyrox classes at Friskis & Svettis Jönköping City
 automatically, the moment each class opens for booking. Single-user version, based on
 Peter's `peter-sciencepark/boka`.
 
@@ -69,6 +69,13 @@ In **Settings → Secrets and variables → Actions**, add:
 In **Actions**, run **Friskis Sync Data** once by hand. It fills the class list on the
 web page. Then open the web page, enter the PIN, add your classes and click
 **Spara ändringar**. The next sync picks up their opening times.
+
+## Changing gyms or class types
+
+Edit `LOCATIONS` and `ALLOWED_ACTIVITIES` at the top of `friskis_booker/booker.py`.
+A class is shown if its name contains any entry in `ALLOWED_ACTIVITIES` (case-insensitive).
+Gym names must match Friskis's names, e.g. `Jönköping - City` or `Jönköping - Skeppsbron`.
+The web page's class list updates at the next **Friskis Sync Data** run.
 
 ## Using the command line (optional)
 
