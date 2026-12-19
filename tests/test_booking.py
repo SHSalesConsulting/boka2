@@ -129,7 +129,7 @@ class BookingTests(unittest.TestCase):
         client = BRPClient()
         client.login("test", "test")
         self.assertTrue(booker.get_upcoming_open_times(client, [ENTRY]))
-        self.assertEqual(len(self.activity_ranges), 4)
+        self.assertEqual(len(self.activity_ranges), 2 * len(booker.LOCATIONS))
         self.assertEqual(self.units_calls, 1)
         for period in self.activity_ranges:
             delta = booker.parse_dt(period["period.end"]) - booker.parse_dt(period["period.start"])
